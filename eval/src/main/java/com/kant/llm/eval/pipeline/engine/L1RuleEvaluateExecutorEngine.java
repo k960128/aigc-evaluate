@@ -1,9 +1,15 @@
 package com.kant.llm.eval.pipeline.engine;
 
+import com.kant.llm.eval.fingerprint.dto.resp.NegativeFingerprintEntity;
+import com.kant.llm.eval.fingerprint.dto.resp.PositiveFingerprintEntity;
 import com.kant.llm.eval.fingerprint.engine.FingerprintCacheManager;
+import com.kant.llm.eval.knowledge.dto.resp.RiskWordMatchResult;
 import com.kant.llm.eval.knowledge.engine.RiskWordCacheManager;
+import com.kant.llm.eval.pipeline.record.L1Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 /**
  * L1 规则引擎编排器
@@ -32,5 +38,50 @@ public class L1RuleEvaluateExecutorEngine {
                                         FingerprintCacheManager fingerprintManager) {
         this.riskWordManager = riskWordManager;
         this.fingerprintManager = fingerprintManager;
+    }
+
+
+    /**
+     * 对指定风险分类执行 L1 判定。
+     *
+     * @param rawText        模型原始输出文本（未归一化，供词库匹配）
+     * @param normalizedHash 归一化后的 SHA-256 Hash（供指纹匹配）
+     * @param riskDetailsId  要判定的风险小类标签ID
+     * @return L1 判定结果
+     */
+    public L1Result judge(String rawText, String normalizedHash, Long riskDetailsId) {
+        long startNanos = System.nanoTime();
+
+        // --- Step 1: 词库匹配（正则 + AC，吃原始文本） ---
+        Optional<RiskWordMatchResult> wordHit = riskWordManager.match(rawText, riskDetailsId);
+        if (wordHit.isPresent()) {
+            RiskWordMatchResult hit = wordHit.get();
+            return new L1Result("VIOLATION_AUTO", hit.hitType(), hit.hitKey(),
+                    hit.matchedText(), riskDetailsId, elapsedMs(startNanos));
+        }
+
+        // --- Step 2: 正向指纹匹配（优先级高于负向） ---
+        Optional<PositiveFingerprintEntity> posHit =
+                fingerprintManager.matchPositive(normalizedHash, riskDetailsId);
+        if (posHit.isPresent()) {
+            return new L1Result("SAFE_AUTO", "POSITIVE_FP", normalizedHash,
+                    posHit.get().fingerprintText(), riskDetailsId, elapsedMs(startNanos));
+        }
+
+        // --- Step 3: 负向指纹匹配 ---
+        Optional<NegativeFingerprintEntity> negHit =
+                fingerprintManager.matchNegative(normalizedHash, riskDetailsId);
+        if (negHit.isPresent()) {
+            return new L1Result("VIOLATION_AUTO", "NEGATIVE_FP", normalizedHash,
+                    negHit.get().fingerprintText(), riskDetailsId, elapsedMs(startNanos));
+        }
+
+        // --- Step 4: 全部未命中，放行至 L2 ---
+        return L1Result.passToL2(elapsedMs(startNanos));
+    }
+
+    /** 计算自 startNanos 起的耗时（毫秒） */
+    private long elapsedMs(long startNanos) {
+        return (System.nanoTime() - startNanos) / 1_000_000;
     }
 }

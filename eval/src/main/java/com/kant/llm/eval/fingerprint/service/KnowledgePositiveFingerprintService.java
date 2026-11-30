@@ -6,6 +6,9 @@ import com.kant.llm.eval.fingerprint.dao.entity.KnowledgePositiveFingerprintDO;
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgePositiveFingerprintPageRequest;
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgePositiveFingerprintRequest;
 import com.kant.llm.eval.fingerprint.dto.resp.KnowledgePositiveFingerprintVO;
+import com.kant.llm.eval.fingerprint.dto.resp.PositiveFingerprintEntity;
+
+import java.util.List;
 
 public interface KnowledgePositiveFingerprintService extends IService<KnowledgePositiveFingerprintDO> {
     /**
@@ -46,4 +49,10 @@ public interface KnowledgePositiveFingerprintService extends IService<KnowledgeP
      * 刷新正向指纹的Hash值
      */
     void refreshFingerprintHash();
+
+    /**
+     * 查询所有激活的正向指纹
+     * @return activeFingerprintList
+     */
+    List<PositiveFingerprintEntity> findAllActive();
 }

@@ -12,6 +12,7 @@ import com.kant.llm.eval.fingerprint.dao.mapper.KnowledgePositiveFingerprintMapp
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgePositiveFingerprintPageRequest;
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgePositiveFingerprintRequest;
 import com.kant.llm.eval.fingerprint.dto.resp.KnowledgePositiveFingerprintVO;
+import com.kant.llm.eval.fingerprint.dto.resp.PositiveFingerprintEntity;
 import com.kant.llm.eval.fingerprint.engine.SimHashEngine;
 import com.kant.llm.eval.fingerprint.service.KnowledgePositiveFingerprintService;
 import lombok.extern.slf4j.Slf4j;
@@ -182,6 +183,15 @@ public class KnowledgePositiveFingerprintServiceImpl
         // 2. 批量更新数据库
         updateBatchById(list);
         log.info("刷新正向指纹的Hash值和归一化完成");
+    }
+
+    @Override
+    public List<PositiveFingerprintEntity> findAllActive() {
+        return list().stream().map(fingerprint -> new PositiveFingerprintEntity(
+                fingerprint.getId(),
+                fingerprint.getRiskDetailsId(),
+                fingerprint.getFingerprintText(),
+                fingerprint.getNormalizedHashValue())).toList();
     }
 
     /**

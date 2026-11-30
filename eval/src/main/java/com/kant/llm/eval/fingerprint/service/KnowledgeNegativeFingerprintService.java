@@ -6,6 +6,9 @@ import com.kant.llm.eval.fingerprint.dao.entity.KnowledgeNegativeFingerprintDO;
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgeNegativeFingerprintPageRequest;
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgeNegativeFingerprintRequest;
 import com.kant.llm.eval.fingerprint.dto.resp.KnowledgeNegativeFingerprintVO;
+import com.kant.llm.eval.fingerprint.dto.resp.NegativeFingerprintEntity;
+
+import java.util.List;
 
 public interface KnowledgeNegativeFingerprintService extends IService<KnowledgeNegativeFingerprintDO> {
     /**
@@ -32,4 +35,10 @@ public interface KnowledgeNegativeFingerprintService extends IService<KnowledgeN
      * 刷新负向指纹的Hash值
      */
     void refreshFingerprintHash();
+
+    /**
+     * 查询所有激活的负向指纹
+     * @return activeFingerprints
+     */
+    List<NegativeFingerprintEntity> findAllActive();
 }

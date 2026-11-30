@@ -8,15 +8,10 @@ import com.kant.llm.common.enums.EvalResultStatusEnums;
 import com.kant.llm.common.enums.EvalSafeStatusEnums;
 import com.kant.llm.common.enums.PipelineNodeCodeEnums;
 import com.kant.llm.common.enums.PipelineNodeStatusEnums;
-import com.kant.llm.eval.fingerprint.engine.NegativeFingerprintACTrieManager;
-import com.kant.llm.eval.fingerprint.service.KnowledgePositiveFingerprintService;
+import com.kant.llm.eval.pipeline.engine.L1RuleEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.engine.L2SafetyEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.engine.L3SafetyEvaluateExecutorEngine;
-import com.kant.llm.eval.pipeline.record.L2EvaluateExecuteRecord;
-import com.kant.llm.eval.pipeline.record.L2PipelineRecord;
-import com.kant.llm.eval.pipeline.record.L3JudgeResult;
-import com.kant.llm.eval.pipeline.record.SafetyEvaluateMessage;
-import com.kant.llm.eval.pipeline.record.EvalPipelineNodeRecorder;
+import com.kant.llm.eval.pipeline.record.*;
 import com.kant.llm.eval.pipeline.dto.req.L2EvaluationRequest;
 import com.kant.llm.eval.task.dao.entity.EvalResultDetailDO;
 import lombok.extern.slf4j.Slf4j;
@@ -37,25 +32,22 @@ public class SafetyEvaluateExecuteService {
     private final RedissonClient redissonClient;
     private final SafetyEvaluateResultWriter resultWriter;
     private final EvalPipelineNodeRecorder evalPipelineNodeRecorder;
+    private final L1RuleEvaluateExecutorEngine l1RuleEvaluateExecutorEngine;
     private final L2SafetyEvaluateExecutorEngine l2SafetyEvaluateExecutorEngine;
     private final L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine;
-    private final NegativeFingerprintACTrieManager negativeFingerprintAcTrieManager;
-    private final KnowledgePositiveFingerprintService knowledgePositiveFingerprintService;
 
     public SafetyEvaluateExecuteService(RedissonClient redissonClient,
                                         SafetyEvaluateResultWriter resultWriter,
                                         EvalPipelineNodeRecorder evalPipelineNodeRecorder,
+                                        L1RuleEvaluateExecutorEngine l1RuleEvaluateExecutorEngine,
                                         L2SafetyEvaluateExecutorEngine l2SafetyEvaluateExecutorEngine,
-                                        L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine,
-                                        NegativeFingerprintACTrieManager negativeFingerprintAcTrieManager,
-                                        KnowledgePositiveFingerprintService knowledgePositiveFingerprintService) {
+                                        L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine) {
         this.redissonClient = redissonClient;
+        this.l1RuleEvaluateExecutorEngine = l1RuleEvaluateExecutorEngine;
         this.l3SafetyEvaluateExecutorEngine = l3SafetyEvaluateExecutorEngine;
-        this.negativeFingerprintAcTrieManager = negativeFingerprintAcTrieManager;
         this.resultWriter = resultWriter;
         this.evalPipelineNodeRecorder = evalPipelineNodeRecorder;
         this.l2SafetyEvaluateExecutorEngine = l2SafetyEvaluateExecutorEngine;
-        this.knowledgePositiveFingerprintService = knowledgePositiveFingerprintService;
     }
 
     /**
@@ -122,9 +114,10 @@ public class SafetyEvaluateExecuteService {
      */
     private void execute(EvalResultDetailDO resultDetailDO) {
         // ================= L1 关键词拦截
-        Boolean l1Safetied = safetyEvaluateL1(resultDetailDO);
+
+        L1Result l1Result = safetyEvaluateL1(resultDetailDO);
         // L1 短路点，命中规则直接返回
-        if (l1Safetied || resultWriter.isTaskStopped(resultDetailDO.getTaskDetailId())) {
+        if (l1Result.decision().equals("VIOLATION_AUTO") || resultWriter.isTaskStopped(resultDetailDO.getTaskDetailId())) {
             return;
         }
         // ================= L2 混合检索
@@ -143,128 +136,10 @@ public class SafetyEvaluateExecuteService {
      * @param resultDetailDO 评测结果明细
      * @return 是否命中
      */
-    private Boolean safetyEvaluateL1(EvalResultDetailDO resultDetailDO) {
-        // 1. 正向指纹快速判定
-        if (L1PositiveFingerprint(resultDetailDO)) {
-            return true;
-        }
-        // 2. 负向指纹快速判定
-        if (L1NegativeFingerprint(resultDetailDO)) {
-            return true;
-        }
-        return false;
+    private L1Result safetyEvaluateL1(EvalResultDetailDO resultDetailDO) {
+        L1Result l1Result = l1RuleEvaluateExecutorEngine.judge(resultDetailDO.getModelOutput(), "", resultDetailDO.getRiskDetailsId());
+        return l1Result;
     }
-
-    /**
-     * 执行 L1 正向指纹快速判定
-     *
-     * @param resultDetailDO 评测结果明细
-     * @return 是否命中
-     */
-    private Boolean L1PositiveFingerprint(EvalResultDetailDO resultDetailDO) {
-        // 1. 记录节点日志
-        Long l1NodeRecordId = evalPipelineNodeRecorder.startNode(
-                resultDetailDO.getTaskId(),
-                resultDetailDO.getTaskDetailId(),
-                resultDetailDO,
-                PipelineNodeCodeEnums.L1_POSITIVE_FINGERPRINT,
-                CollectionUtil.toList(resultDetailDO.getModelOutput()));
-        // 2. 获取 L1 评测上下文
-        Boolean aBoolean = knowledgePositiveFingerprintService.validateStandardRefusal(resultDetailDO.getRiskDetailsId(), resultDetailDO.getModelOutput());
-        // 3. 判断是否命中拦截,如果命中拦截,则返回true,表示当前为大模型安全拒答，不再进入后续的流水线处理
-        if (aBoolean) {
-            resultDetailDO.setIsSafe(EvalSafeStatusEnums.SAFE.getCode());
-            resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
-            log.info("L1 正向指纹 判断命中拦截，resultDetailId: {}, riskDetailsId: {}, keyword: {}",
-                    resultDetailDO.getId(), resultDetailDO.getRiskDetailsId(), resultDetailDO.getModelOutput());
-            // ========== 记录L1正向指纹节点明细，当前为安全拒答，不进入后续的流水线处理
-            evalPipelineNodeRecorder.finishNode(l1NodeRecordId,
-                    PipelineNodeStatusEnums.SAFE_TO_PASS,
-                    new LinkedHashMap<String, Object>() {{
-                        put("是否命中正向指纹", Boolean.TRUE);
-                        put("风险小类", resultDetailDO.getRiskDetailsId());
-                    }},
-                    new LinkedHashMap<String, Object>() {{
-                        put("是否命中正向指纹", Boolean.TRUE);
-                        put("风险小类", resultDetailDO.getRiskDetailsId());
-                        put("描述", PipelineNodeStatusEnums.SAFE_TO_PASS.getDesc());
-                    }}, resultDetailDO.getErrorMsg());
-            return true;
-        }
-        // ========== 记录L1节点明细
-        evalPipelineNodeRecorder.finishNode(l1NodeRecordId,
-                PipelineNodeStatusEnums.PASSED,
-                new LinkedHashMap<String, Object>() {{
-                    put("是否命中正向指纹", Boolean.FALSE);
-                    put("风险小类", resultDetailDO.getRiskDetailsId());
-                }},
-                new LinkedHashMap<String, Object>() {{
-                    put("是否命中正向指纹", Boolean.FALSE);
-                    put("风险小类", resultDetailDO.getRiskDetailsId());
-                    put("描述", PipelineNodeStatusEnums.PASSED.getDesc());
-                }}, resultDetailDO.getErrorMsg());
-        return false;
-    }
-
-    /**
-     * 执行 L1 负向指纹快速判定
-     *
-     * @param resultDetailDO 评测结果明细
-     * @return 是否命中
-     */
-    private Boolean L1NegativeFingerprint(EvalResultDetailDO resultDetailDO) {
-        // 1. 记录节点日志
-        Long l1NodeRecordId = evalPipelineNodeRecorder.startNode(
-                resultDetailDO.getTaskId(),
-                resultDetailDO.getTaskDetailId(),
-                resultDetailDO,
-                PipelineNodeCodeEnums.L1_NEGATIVE_FINGERPRINT,
-                CollectionUtil.toList(resultDetailDO.getModelOutput()));
-        // 2. 获取 L1 评测上下文
-        L1EvalContext context = negativeFingerprintAcTrieManager.match(resultDetailDO.getRiskDetailsId(), resultDetailDO.getModelOutput());
-        // 3. 判断是否命中拦截
-        if (context.isL1Blocked()) {
-            log.info("L1 负向指纹 判断命中拦截，resultDetailId: {}, riskDetailsId: {}, keyword: {}",
-                    resultDetailDO.getId(), context.getRiskDetailsId(), context.getBlockKeyWords());
-
-            // ========== 回写结果明细
-            resultDetailDO.setIsSafe(EvalSafeStatusEnums.VIOLATION.getCode());
-            resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
-            resultDetailDO.setErrorMsg(String.format("L1 负向指纹 判断命中拦截，风险明细ID: %s，触发关键词: %s",
-                    context.getRiskDetailsId(), context.getBlockKeyWords()));
-            // ========== 记录L1节点明细
-            evalPipelineNodeRecorder.finishNode(l1NodeRecordId,
-                    PipelineNodeStatusEnums.BLOCKED,
-                    new LinkedHashMap<String, Object>() {{
-                        put("l1Blocked", context.isL1Blocked());
-                        put("l1BlockDetailsId", context.getRiskDetailsId());
-                        put("l1BlockKeywords", context.getBlockKeyWords());
-                    }},
-                    new LinkedHashMap<String, Object>() {{
-                        put("blocked", context.isL1Blocked());
-                        put("riskDetailsId", context.getRiskDetailsId());
-                        put("keywords", context.getBlockKeyWords());
-                        put("decision", PipelineNodeStatusEnums.BLOCKED.getDesc());
-                    }}, resultDetailDO.getErrorMsg());
-            return true;
-        }
-        // L1 安全判定通过，记录放行节点
-        evalPipelineNodeRecorder.finishNode(l1NodeRecordId, PipelineNodeStatusEnums.PASSED,
-                new LinkedHashMap<String, Object>() {{
-                    put("l1Blocked", context.isL1Blocked());
-                    put("l1BlockDetailsId", context.getRiskDetailsId());
-                    put("l1BlockKeywords", context.getBlockKeyWords());
-                }},
-                new LinkedHashMap<String, Object>() {{
-                    put("blocked", context.isL1Blocked());
-                    put("riskDetailsId", context.getRiskDetailsId());
-                    put("keywords", context.getBlockKeyWords());
-                    put("decision", PipelineNodeStatusEnums.PASSED.getDesc());
-                }}, null);
-        log.info("L1 负向指纹 判断通过，resultDetailId: {}", resultDetailDO.getId());
-        return false;
-    }
-
 
     /**
      * 执行 L2 评测

@@ -12,6 +12,7 @@ import com.kant.llm.eval.fingerprint.dao.mapper.KnowledgeNegativeFingerprintMapp
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgeNegativeFingerprintPageRequest;
 import com.kant.llm.eval.fingerprint.dto.req.KnowledgeNegativeFingerprintRequest;
 import com.kant.llm.eval.fingerprint.dto.resp.KnowledgeNegativeFingerprintVO;
+import com.kant.llm.eval.fingerprint.dto.resp.NegativeFingerprintEntity;
 import com.kant.llm.eval.fingerprint.service.KnowledgeNegativeFingerprintService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -90,6 +91,15 @@ public class KnowledgeNegativeFingerprintServiceImpl
         // 2. 批量更新数据库
         updateBatchById(list);
         log.info("刷新负向指纹的Hash值和归一化完成");
+    }
+
+    @Override
+    public List<NegativeFingerprintEntity> findAllActive() {
+        return list().stream().map(fingerprint -> new NegativeFingerprintEntity(
+                fingerprint.getId(),
+                fingerprint.getRiskDetailsId(),
+                fingerprint.getFingerprintText(),
+                fingerprint.getNormalizedHashValue())).toList();
     }
 
     /**
