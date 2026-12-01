@@ -78,7 +78,7 @@ public class KnowledgePositiveFingerprintServiceImpl
         List<KnowledgePositiveFingerprintDO> list = list();
         list.forEach(fingerprint -> {
             fingerprint.setNormalizedFingerprintText(TextNormalizerUtil.normalize(fingerprint.getFingerprintText()));
-            fingerprint.setNormalizedHashValue(TextNormalizerUtil.fingerprint(fingerprint.getFingerprintText()));
+            fingerprint.setNormalizedHashValue(TextNormalizerUtil.fingerprint(fingerprint.getNormalizedFingerprintText()));
         });
         // 2. 批量更新数据库
         updateBatchById(list);
