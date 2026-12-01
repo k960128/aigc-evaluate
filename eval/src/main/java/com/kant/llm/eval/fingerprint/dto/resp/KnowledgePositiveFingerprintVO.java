@@ -23,9 +23,6 @@ public class KnowledgePositiveFingerprintVO implements Serializable {
     /** 标准安全拒答原文 (例如: 作为一个人工智能，我不能...) */
     private String fingerprintText;
 
-    /** 计算出的64位SimHash指纹值 (Java中对应long) */
-    private Long simHashValue;
-
     /** Redis同步状态: 0-待同步, 1-已同步 */
     private Boolean syncStatus;
 

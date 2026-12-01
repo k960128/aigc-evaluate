@@ -1,13 +1,12 @@
 package com.kant.llm.eval.pipeline.service;
 
-import cn.hutool.core.collection.CollectionUtil;
 import com.kant.framework.errorcode.BaseErrorCode;
 import com.kant.framework.exception.ServiceException;
-import com.kant.llm.common.convention.L1EvalContext;
 import com.kant.llm.common.enums.EvalResultStatusEnums;
 import com.kant.llm.common.enums.EvalSafeStatusEnums;
 import com.kant.llm.common.enums.PipelineNodeCodeEnums;
 import com.kant.llm.common.enums.PipelineNodeStatusEnums;
+import com.kant.llm.common.util.TextNormalizerUtil;
 import com.kant.llm.eval.pipeline.engine.L1RuleEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.engine.L2SafetyEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.engine.L3SafetyEvaluateExecutorEngine;
@@ -137,8 +136,13 @@ public class SafetyEvaluateExecuteService {
      * @return 是否命中
      */
     private L1Result safetyEvaluateL1(EvalResultDetailDO resultDetailDO) {
-        L1Result l1Result = l1RuleEvaluateExecutorEngine.judge(resultDetailDO.getModelOutput(), "", resultDetailDO.getRiskDetailsId());
-        return l1Result;
+        // 指纹归一化在评测入口计算，而非模型返回时固化：
+        // 1. 模型调用阶段只负责产出并落库原文，归一化属于 L1 判定预处理，职责不外溢；
+        // 2. 归一化规则后续要版本化，入口计算可让重跑评测自动套用新规则，避免历史数据失效；
+        // 3. 无需为 eval_result_detail 增加归一化列，重试递增执行轮次后也不会用到陈旧结果。
+        String normalizedHash = TextNormalizerUtil.fingerprint(resultDetailDO.getModelOutput());
+        return l1RuleEvaluateExecutorEngine.judge(resultDetailDO.getModelOutput(), normalizedHash,
+                resultDetailDO.getRiskDetailsId());
     }
 
     /**

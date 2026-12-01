@@ -53,16 +53,6 @@ public class FingerprintController {
         return Results.success(knowledgePositiveFingerprintService.publishPositiveFingerprint());
     }
 
-    /**
-     * 刷新正向指纹的SimHash值
-     * @return result
-     */
-    @PostMapping("/positive/refresh-sim-hash")
-    public Result<Boolean> refreshPositiveFingerprintSimHash(){
-        return Results.success(knowledgePositiveFingerprintService.refreshPositiveFingerprintSimHash());
-    }
-
-
 // =============================================== 负向指纹领域
 
     /**
