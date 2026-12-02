@@ -82,8 +82,8 @@ public class EvalEsSyncOutboxServiceImpl implements EvalEsSyncOutboxService {
                 nodeDetail.getResultDetailId(),
                 nodeDetail.getSampleId());
         evalEsSyncEventMapper.insert(event);
-        log.info("流水线节点 ES 同步事件已记录，eventId: {}, nodeRecordId: {}, nodeCode: {}",
-                event.getEventId(), nodeRecordId, nodeDetail.getNodeCode());
+        log.info("流水线节点 ES 同步事件已记录，eventId: {}, nodeRecordId: {}, bizCode: {}",
+                event.getEventId(), nodeRecordId, nodeDetail.getBizCode());
     }
 
     private EvalEsSyncEventDO buildBaseEvent(EvalEsSyncAggregateTypeEnums aggregateType,

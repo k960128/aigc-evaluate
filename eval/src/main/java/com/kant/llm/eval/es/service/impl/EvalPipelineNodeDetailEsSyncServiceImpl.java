@@ -37,15 +37,15 @@ public class EvalPipelineNodeDetailEsSyncServiceImpl implements EvalPipelineNode
                 .taskDetailId(nodeDetail.getTaskDetailId())
                 .resultDetailId(nodeDetail.getResultDetailId())
                 .sampleId(nodeDetail.getSampleId())
-                .nodeCode(nodeDetail.getNodeCode())
-                .status(nodeDetail.getStatus())
+                .nodeCode(nodeDetail.getBizCode())
+                .status(nodeDetail.getNodeStatus())
                 .startTime(nodeDetail.getStartTime())
                 .endTime(nodeDetail.getEndTime())
                 .latency(nodeDetail.getLatency())
                 .errorMsg(nodeDetail.getErrorMsg())
                 .inputSnapshot(nodeDetail.getInputSnapshot())
                 .outputSnapshot(nodeDetail.getOutputSnapshot())
-                .nodeResult(nodeDetail.getNodeResult())
+                .nodeResult(nodeDetail.getBizResult())
                 .createTime(nodeDetail.getCreateTime())
                 .updateTime(nodeDetail.getUpdateTime())
                 .build();
@@ -57,7 +57,7 @@ public class EvalPipelineNodeDetailEsSyncServiceImpl implements EvalPipelineNode
         } catch (IOException ex) {
             throw new IllegalStateException("流水线节点 ES 投影写入失败，nodeRecordId=" + nodeRecordId, ex);
         }
-        log.info("流水线节点 ES 投影写入完成，nodeRecordId: {}, nodeCode: {}, status: {}",
-                nodeDetail.getId(), nodeDetail.getNodeCode(), nodeDetail.getStatus());
+        log.info("流水线节点 ES 投影写入完成，nodeRecordId: {}, bizCode: {}, status: {}",
+                nodeDetail.getId(), nodeDetail.getBizCode(), nodeDetail.getNodeStatus());
     }
 }

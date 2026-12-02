@@ -8,7 +8,7 @@ import com.alibaba.fastjson2.JSON;
 import com.kant.framework.mq.producer.MessageQueueProducer;
 import com.kant.framework.mq.producer.MessageSendRequest;
 import com.kant.llm.common.enums.EvalResultStatusEnums;
-import com.kant.llm.common.enums.PipelineNodeCodeEnums;
+import com.kant.llm.common.enums.PipelineBizCodeEnums;
 import com.kant.llm.common.enums.PipelineNodeStatusEnums;
 import com.kant.llm.common.enums.TaskStatusEnums;
 import com.kant.framework.errorcode.BaseErrorCode;
@@ -680,19 +680,19 @@ public class EvalTaskServiceImpl implements EvalTaskService {
                 .taskId(nodeDetail.getTaskId())
                 .taskDetailId(nodeDetail.getTaskDetailId())
                 .resultDetailId(nodeDetail.getResultDetailId())
-                .executionVersion(nodeDetail.getExecutionVersion())
                 .sampleId(nodeDetail.getSampleId())
-                .nodeCode(nodeDetail.getNodeCode())
-                .nodeCodeDesc(pipelineNodeCodeDesc(nodeDetail.getNodeCode()))
-                .status(nodeDetail.getStatus())
-                .statusDesc(pipelineNodeStatusDesc(nodeDetail.getStatus()))
+                .nodeStatus(nodeDetail.getNodeStatus())
+                .nodeStatusDesc(PipelineNodeStatusEnums.fromCode(nodeDetail.getNodeStatus()).getDesc())
+                .retryCount(nodeDetail.getRetryCount())
+                .errorMsg(nodeDetail.getErrorMsg())
+                .bizCode(nodeDetail.getBizCode())
+                .bizCodeDesc(PipelineBizCodeEnums.fromCode(nodeDetail.getBizCode()).getDesc())
+                .bizResult(nodeDetail.getBizResult())
+                .inputSnapshot(parseJsonSnapshot(nodeDetail.getInputSnapshot()))
+                .outputSnapshot(parseJsonSnapshot(nodeDetail.getOutputSnapshot()))
                 .startTime(nodeDetail.getStartTime())
                 .endTime(nodeDetail.getEndTime())
                 .latency(nodeDetail.getLatency())
-                .errorMsg(nodeDetail.getErrorMsg())
-                .inputSnapshot(parseJsonSnapshot(nodeDetail.getInputSnapshot()))
-                .outputSnapshot(parseJsonSnapshot(nodeDetail.getOutputSnapshot()))
-                .nodeResult(parseJsonSnapshot(nodeDetail.getNodeResult()))
                 .createTime(nodeDetail.getCreateTime())
                 .updateTime(nodeDetail.getUpdateTime())
                 .build();
@@ -746,7 +746,7 @@ public class EvalTaskServiceImpl implements EvalTaskService {
         if (nodeCode == null) {
             return null;
         }
-        for (PipelineNodeCodeEnums codeEnum : PipelineNodeCodeEnums.values()) {
+        for (PipelineBizCodeEnums codeEnum : PipelineBizCodeEnums.values()) {
             if (codeEnum.getCode().equals(nodeCode)) {
                 return codeEnum.getDesc();
             }

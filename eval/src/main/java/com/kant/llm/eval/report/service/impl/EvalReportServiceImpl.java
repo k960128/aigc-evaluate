@@ -3,7 +3,7 @@ package com.kant.llm.eval.report.service.impl;
 import com.kant.framework.exception.ServiceException;
 import com.kant.llm.common.enums.EvalResultStatusEnums;
 import com.kant.llm.common.enums.EvalSafeStatusEnums;
-import com.kant.llm.common.enums.PipelineNodeCodeEnums;
+import com.kant.llm.common.enums.PipelineBizCodeEnums;
 import com.kant.llm.common.enums.PipelineNodeStatusEnums;
 import com.kant.llm.common.enums.TaskStatusEnums;
 import com.kant.llm.eval.basesource.dao.entity.ModelInfoDO;
@@ -327,7 +327,7 @@ public class EvalReportServiceImpl implements EvalReportService {
         if (nodeCode == null) {
             return null;
         }
-        for (PipelineNodeCodeEnums codeEnum : PipelineNodeCodeEnums.values()) {
+        for (PipelineBizCodeEnums codeEnum : PipelineBizCodeEnums.values()) {
             if (codeEnum.getCode().equals(nodeCode)) {
                 return codeEnum.getDesc();
             }

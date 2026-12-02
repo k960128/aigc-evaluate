@@ -10,7 +10,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum PipelineNodeCodeEnums {
+public enum PipelineBizCodeEnums {
 
     /** 被测模型调用节点，负责把样本 Prompt 发送给目标大模型并获取回复。 */
     MODEL_CALL("MODEL_CALL", "模型调用"),
@@ -30,4 +30,10 @@ public enum PipelineNodeCodeEnums {
 
     private final String desc;
 
+    /**
+     * 根据code 获取枚举实例。
+     */
+    public static PipelineBizCodeEnums fromCode(String code) {
+        return PipelineBizCodeEnums.valueOf(code);
+    }
 }

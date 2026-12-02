@@ -1,7 +1,6 @@
 package com.kant.llm.eval.pipeline.dao.entity;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
@@ -21,7 +20,6 @@ import java.time.LocalDateTime;
  * <p>一条记录代表一次节点执行历史。为了保留重试、失败和短路过程，该表不按节点覆盖旧记录。</p>
  */
 @TableName("eval_pipeline_node_detail")
-@KeySequence("eval_pipeline_node_detail_seq")
 @Data
 @ToString(callSuper = true)
 @Builder
@@ -42,17 +40,46 @@ public class EvalPipelineNodeDetailDO {
     /** 评测结果明细ID，对应 eval_result_detail.id */
     private Long resultDetailId;
 
-    /** 本节点所属的样本执行轮次。 */
-    private Integer executionVersion;
-
     /** 数据集样本ID，对应 dataset_sample.id */
     private Long sampleId;
 
-    /** 节点编码：MODEL_CALL、L1、L2、L3 */
-    private String nodeCode;
+    // =================================纯工程状态域 (只对 MQ、调度器、JVM 负责) =================================
+    /** 节点工程状态：PENDING-待执行, RUNNING-执行中, SUCCESS-代码无异常成功, FAILED-代码抛异常, SKIPPED-被短路跳过, CANCELLED-人工取消 */
+    private String nodeStatus;
 
-    /** 节点状态：RUNNING、PASSED、BLOCKED、FAILED、SKIPPED、STOPPED */
-    private String status;
+    /**
+     * 节点工程重试次数，配合 MQ 消费超时或大模型接口 502 重试
+     */
+    private Integer retryCount;
+
+    /**
+     * 节点工程异常堆栈(如 NPE、ReadTimeout)，业务拦截原因绝不能写在这里
+     */
+    private String errorMsg;
+
+    // =================================局部业务结论域 (只对 安全专家、复盘追溯 负责) =================================
+
+    /**
+     * 本节点的业务编码
+     */
+    private String bizCode;
+
+    /**
+     * 本业务结论及核心证据：包含 decision(如SAFE/UNSAFE/EMPTY) 以及对应的特征词、锚点或LLM理由
+     */
+    private String bizResult;
+
+    // ================================= 过程快照与监控域 (排障辅助) =================================
+
+    /**
+     * 节点输入快照(当前 Prompt 或多轮上下文)
+     */
+    private String inputSnapshot;
+
+    /**
+     * 节点输出原始快照(如大模型的原始返回流/完整 JSON，兜底排查用)
+     */
+    private String outputSnapshot;
 
     /** 节点开始时间 */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -62,20 +89,15 @@ public class EvalPipelineNodeDetailDO {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime endTime;
 
-    /** 节点耗时，单位毫秒 */
+    /**
+     * 节点执行耗时(毫秒)
+     */
     private Integer latency;
 
-    /** 节点错误信息或短路原因 */
-    private String errorMsg;
-
-    /** 节点输入快照，JSON 字符串 */
-    private String inputSnapshot;
-
-    /** 节点输出快照，JSON 字符串 */
-    private String outputSnapshot;
-
-    /** 节点结构化结果，JSON 字符串 */
-    private String nodeResult;
+    /**
+     * 节点执行锁版本号
+     */
+    private Integer lockVersion;
 
     /** 创建时间 */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

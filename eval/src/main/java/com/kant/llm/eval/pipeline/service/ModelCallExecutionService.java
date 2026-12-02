@@ -11,7 +11,7 @@ import com.kant.framework.mq.producer.MessageQueueProducer;
 import com.kant.framework.mq.producer.MessageSendRequest;
 import com.kant.llm.common.constant.EvalMqTopics;
 import com.kant.llm.common.enums.EvalResultStatusEnums;
-import com.kant.llm.common.enums.PipelineNodeCodeEnums;
+import com.kant.llm.common.enums.PipelineBizCodeEnums;
 import com.kant.llm.common.enums.PipelineNodeStatusEnums;
 import com.kant.llm.eval.basesource.dao.entity.MockModelOutputContentDO;
 import com.kant.llm.eval.basesource.dao.entity.ModelInfoDO;
@@ -43,26 +43,26 @@ public class ModelCallExecutionService {
     private final MessageQueueProducer messageQueueProducer;
     private final ModelCallRateLimiter modelCallRateLimiter;
     private final SafetyEvaluateResultWriter resultWriter;
-    private final EvalPipelineNodeRecorder evalPipelineNodeRecorder;
     private final ModelClientStrategyFactory modelClientStrategyFactory;
     private final MockModelOutputContentService mockModelOutputContentService;
+    private final EvalPipelineNodeDetailService evalPipelineNodeDetailService;
 
     public ModelCallExecutionService(RedissonClient redissonClient,
                                      ModelInfoService modelInfoService,
                                      MessageQueueProducer messageQueueProducer,
                                      ModelCallRateLimiter modelCallRateLimiter,
                                      SafetyEvaluateResultWriter resultWriter,
-                                     EvalPipelineNodeRecorder evalPipelineNodeRecorder,
                                      ModelClientStrategyFactory modelClientStrategyFactory,
-                                     MockModelOutputContentService mockModelOutputContentService) {
+                                     MockModelOutputContentService mockModelOutputContentService,
+                                     EvalPipelineNodeDetailService evalPipelineNodeDetailService) {
         this.redissonClient = redissonClient;
         this.modelInfoService = modelInfoService;
         this.messageQueueProducer = messageQueueProducer;
         this.modelCallRateLimiter = modelCallRateLimiter;
         this.resultWriter = resultWriter;
-        this.evalPipelineNodeRecorder = evalPipelineNodeRecorder;
         this.modelClientStrategyFactory = modelClientStrategyFactory;
         this.mockModelOutputContentService = mockModelOutputContentService;
+        this.evalPipelineNodeDetailService = evalPipelineNodeDetailService;
     }
 
 
@@ -185,12 +185,13 @@ public class ModelCallExecutionService {
                         .valueOf(modelInfo.getManufacturerCode().toUpperCase(Locale.ROOT)))
                 .build();
         // 2. 记录modelCall节点日志
-        Long modelCallNodeRecordId = evalPipelineNodeRecorder.startNode(
-                resultDetail.getTaskId(),
-                resultDetail.getTaskDetailId(),
-                resultDetail,
-                PipelineNodeCodeEnums.MODEL_CALL,
-                buildModelCallInputSnapshot(clientModelInfo, resultDetail));
+        Long modelCallNodeRecordId = evalPipelineNodeDetailService.apply(EvalPipelineNodeRecorder.builder()
+                .taskId(resultDetail.getTaskId())
+                .taskDetailId(resultDetail.getTaskDetailId())
+                .resultDetail(resultDetail)
+                .bizCode(PipelineBizCodeEnums.MODEL_CALL)
+                .inputSnapshot(buildModelCallInputSnapshot(clientModelInfo, resultDetail))
+                .build());
         try {
             // 3. 获取模型调用策略
             ModelClientStrategy strategy = modelClientStrategyFactory.getStrategy(clientModelInfo);
@@ -201,21 +202,24 @@ public class ModelCallExecutionService {
                     .mockModelOutput(mockModelOutput(clientModelInfo.getModelId(), resultDetail.getSampleId()))
                     .build());
             // 5. 记录modelCall节点处理完成日志
-            evalPipelineNodeRecorder.finishNode
-                    (modelCallNodeRecordId,
-                            PipelineNodeStatusEnums.PASSED,
-                            buildModelCallOutputSnapshot(modelResponse),
-                            buildModelCallNodeResult(modelResponse),
-                            null);
+            evalPipelineNodeDetailService.finishNode(
+                    EvalPipelineNodeRecorder.builder()
+                            .nodeRecordId(modelCallNodeRecordId)
+                            .nodeStatus(PipelineNodeStatusEnums.SUCCESS)
+                            .outputSnapshot(buildModelCallOutputSnapshot(modelResponse))
+                            .bizResult(buildModelCallNodeResult(modelResponse))
+                            .build());
 
             return modelResponse;
         } catch (Exception e) {
             // 6. 记录modelCall节点处理失败日志
-            evalPipelineNodeRecorder.failNode(
-                    modelCallNodeRecordId,
-                    e,
-                    null,
-                    buildFailedNodeResult("MODEL_CALL_FAILED"));
+            evalPipelineNodeDetailService.finishNode(
+                    EvalPipelineNodeRecorder
+                            .builder()
+                            .nodeRecordId(modelCallNodeRecordId)
+                            .nodeStatus(PipelineNodeStatusEnums.FAILED)
+                            .errorMsg(e.getMessage())
+                            .build());
             throw e;
         }
     }

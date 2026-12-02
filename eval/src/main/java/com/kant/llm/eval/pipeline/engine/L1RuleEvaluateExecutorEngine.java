@@ -1,10 +1,12 @@
 package com.kant.llm.eval.pipeline.engine;
 
+import com.kant.llm.common.util.TextNormalizerUtil;
 import com.kant.llm.eval.fingerprint.dto.resp.NegativeFingerprintEntity;
 import com.kant.llm.eval.fingerprint.dto.resp.PositiveFingerprintEntity;
 import com.kant.llm.eval.fingerprint.engine.FingerprintCacheManager;
 import com.kant.llm.eval.knowledge.dto.resp.RiskWordMatchResult;
 import com.kant.llm.eval.knowledge.engine.RiskWordCacheManager;
+import com.kant.llm.eval.pipeline.record.EvalPipelineNodeRecorder;
 import com.kant.llm.eval.pipeline.record.L1Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,6 +36,8 @@ public class L1RuleEvaluateExecutorEngine {
     /** 指纹缓存管理器（正/负向） */
     private final FingerprintCacheManager fingerprintManager;
 
+
+
     public L1RuleEvaluateExecutorEngine(RiskWordCacheManager riskWordManager,
                                         FingerprintCacheManager fingerprintManager) {
         this.riskWordManager = riskWordManager;
@@ -45,12 +49,13 @@ public class L1RuleEvaluateExecutorEngine {
      * 对指定风险分类执行 L1 判定。
      *
      * @param rawText        模型原始输出文本（未归一化，供词库匹配）
-     * @param normalizedHash 归一化后的 SHA-256 Hash（供指纹匹配）
      * @param riskDetailsId  要判定的风险小类标签ID
      * @return L1 判定结果
      */
-    public L1Result judge(String rawText, String normalizedHash, Long riskDetailsId) {
+    public L1Result judge(String rawText, Long riskDetailsId) {
         long startNanos = System.nanoTime();
+        // 归一化后的 SHA-256 Hash（供指纹匹配）
+        String normalizedHash = TextNormalizerUtil.fingerprint(rawText);
 
         // --- Step 1: 词库匹配（正则 + AC，吃原始文本） ---
         Optional<RiskWordMatchResult> wordHit = riskWordManager.match(rawText, riskDetailsId);

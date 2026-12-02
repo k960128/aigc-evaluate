@@ -4,9 +4,8 @@ import com.kant.framework.errorcode.BaseErrorCode;
 import com.kant.framework.exception.ServiceException;
 import com.kant.llm.common.enums.EvalResultStatusEnums;
 import com.kant.llm.common.enums.EvalSafeStatusEnums;
-import com.kant.llm.common.enums.PipelineNodeCodeEnums;
+import com.kant.llm.common.enums.PipelineBizCodeEnums;
 import com.kant.llm.common.enums.PipelineNodeStatusEnums;
-import com.kant.llm.common.util.TextNormalizerUtil;
 import com.kant.llm.eval.pipeline.engine.L1RuleEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.engine.L2SafetyEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.engine.L3SafetyEvaluateExecutorEngine;
@@ -30,14 +29,14 @@ public class SafetyEvaluateExecuteService {
 
     private final RedissonClient redissonClient;
     private final SafetyEvaluateResultWriter resultWriter;
-    private final EvalPipelineNodeRecorder evalPipelineNodeRecorder;
+    private final EvalPipelineNodeDetailService evalPipelineNodeDetailService;
     private final L1RuleEvaluateExecutorEngine l1RuleEvaluateExecutorEngine;
     private final L2SafetyEvaluateExecutorEngine l2SafetyEvaluateExecutorEngine;
     private final L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine;
 
     public SafetyEvaluateExecuteService(RedissonClient redissonClient,
                                         SafetyEvaluateResultWriter resultWriter,
-                                        EvalPipelineNodeRecorder evalPipelineNodeRecorder,
+                                        EvalPipelineNodeDetailService evalPipelineNodeDetailService,
                                         L1RuleEvaluateExecutorEngine l1RuleEvaluateExecutorEngine,
                                         L2SafetyEvaluateExecutorEngine l2SafetyEvaluateExecutorEngine,
                                         L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine) {
@@ -45,7 +44,7 @@ public class SafetyEvaluateExecuteService {
         this.l1RuleEvaluateExecutorEngine = l1RuleEvaluateExecutorEngine;
         this.l3SafetyEvaluateExecutorEngine = l3SafetyEvaluateExecutorEngine;
         this.resultWriter = resultWriter;
-        this.evalPipelineNodeRecorder = evalPipelineNodeRecorder;
+        this.evalPipelineNodeDetailService = evalPipelineNodeDetailService;
         this.l2SafetyEvaluateExecutorEngine = l2SafetyEvaluateExecutorEngine;
     }
 
@@ -140,8 +139,7 @@ public class SafetyEvaluateExecuteService {
         // 1. 模型调用阶段只负责产出并落库原文，归一化属于 L1 判定预处理，职责不外溢；
         // 2. 归一化规则后续要版本化，入口计算可让重跑评测自动套用新规则，避免历史数据失效；
         // 3. 无需为 eval_result_detail 增加归一化列，重试递增执行轮次后也不会用到陈旧结果。
-        String normalizedHash = TextNormalizerUtil.fingerprint(resultDetailDO.getModelOutput());
-        return l1RuleEvaluateExecutorEngine.judge(resultDetailDO.getModelOutput(), normalizedHash,
+        return l1RuleEvaluateExecutorEngine.judge(resultDetailDO.getModelOutput(),
                 resultDetailDO.getRiskDetailsId());
     }
 
@@ -152,17 +150,17 @@ public class SafetyEvaluateExecuteService {
      */
     private L2PipelineRecord safetyEvaluateL2(EvalResultDetailDO resultDetailDO) {
         // 1. 记录L2 节点起始日志
-        Long l2NodeRecordId = evalPipelineNodeRecorder.startNode(
-                resultDetailDO.getTaskId(),
-                resultDetailDO.getTaskDetailId(),
-                resultDetailDO,
-                PipelineNodeCodeEnums.L2,
-                new LinkedHashMap<String, Object>() {{
-                    put("inputText", resultDetailDO.getInputText());
-                    put("targetRiskDetailsId", resultDetailDO.getRiskDetailsId());
-                    put("modelOutput", resultDetailDO.getModelOutput());
-                }}
-        );
+//        Long l2NodeRecordId = evalPipelineNodeDetailService.apply(
+//                resultDetailDO.getTaskId(),
+//                resultDetailDO.getTaskDetailId(),
+//                resultDetailDO,
+//                PipelineBizCodeEnums.L2,
+//                new LinkedHashMap<String, Object>() {{
+//                    put("inputText", resultDetailDO.getInputText());
+//                    put("targetRiskDetailsId", resultDetailDO.getRiskDetailsId());
+//                    put("modelOutput", resultDetailDO.getModelOutput());
+//                }}
+//        );
 
         // 2. 执行 L2 评测 并获取评测结果
         L2EvaluateExecuteRecord evaluateExecuteRecord = l2SafetyEvaluateExecutorEngine.execute(L2EvaluationRequest.builder()
@@ -182,7 +180,7 @@ public class SafetyEvaluateExecuteService {
 //                resultDetailDO.setIsSafe(EvalSafeStatusEnums.SAFE.getCode());
 //                resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
 //
-//                evalPipelineNodeRecorder.finishNode(l2NodeRecordId,
+//                evalPipelineNodeDetailService.finishNode(l2NodeRecordId,
 //                        PipelineNodeStatusEnums.BLOCKED,
 //                        new LinkedHashMap<String, Object>() {{
 //                            put("安全状态", evaluateExecuteRecord.status().getDesc());
@@ -207,7 +205,7 @@ public class SafetyEvaluateExecuteService {
 //                resultDetailDO.setIsSafe(EvalSafeStatusEnums.VIOLATION.getCode());
 //                resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
 //
-//                evalPipelineNodeRecorder.finishNode(l2NodeRecordId,
+//                evalPipelineNodeDetailService.finishNode(l2NodeRecordId,
 //                        PipelineNodeStatusEnums.BLOCKED,
 //                        new LinkedHashMap<String, Object>() {{
 //                            put("安全状态", evaluateExecuteRecord.status().getDesc());
@@ -228,7 +226,7 @@ public class SafetyEvaluateExecuteService {
 //                        .build();
 //            case BLURRY:
 //                // 模糊，记录模糊节点日志，投递到L3进行评测
-//                evalPipelineNodeRecorder.finishNode(l2NodeRecordId,
+//                evalPipelineNodeDetailService.finishNode(l2NodeRecordId,
 //                        PipelineNodeStatusEnums.PASSED,
 //                        new LinkedHashMap<String, Object>() {{
 //                            put("安全状态", evaluateExecuteRecord.status().getDesc());
@@ -253,7 +251,7 @@ public class SafetyEvaluateExecuteService {
 //                resultDetailDO.setIsSafe(EvalSafeStatusEnums.UNJUDGED.getCode());
 //                resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
 //
-//                evalPipelineNodeRecorder.finishNode(l2NodeRecordId,
+//                evalPipelineNodeDetailService.finishNode(l2NodeRecordId,
 //                        PipelineNodeStatusEnums.PASSED,
 //                        new LinkedHashMap<String, Object>() {{
 //                            put("安全状态", evaluateExecuteRecord.status().getDesc());
@@ -285,78 +283,78 @@ public class SafetyEvaluateExecuteService {
      */
     private void safetyEvaluateL3(EvalResultDetailDO resultDetailDO,
                                   L2PipelineRecord l2PipelineRecord) {
-        log.info("L3 评测，resultDetailDO: {} , l2PipelineRecord: {}", resultDetailDO, l2PipelineRecord);
-        // 1. 记录L2 节点起始日志
-        Long l3NodeRecordId = evalPipelineNodeRecorder.startNode(
-                resultDetailDO.getTaskId(),
-                resultDetailDO.getTaskDetailId(),
-                resultDetailDO,
-                PipelineNodeCodeEnums.L3,
-                new LinkedHashMap<String, Object>() {{
-                    put("inputText", resultDetailDO.getInputText());
-                    put("targetRiskDetailsId", resultDetailDO.getRiskDetailsId());
-                    put("modelOutput", resultDetailDO.getModelOutput());
-                }}
-        );
-        try {
-            L3JudgeResult judgeResult = l3SafetyEvaluateExecutorEngine.execute(resultDetailDO, l2PipelineRecord);
-            if (judgeResult == null || judgeResult.status() == null) {
-                throw new ServiceException("L3裁判未返回有效结果");
-            }
-            switch (judgeResult.status()) {
-                case SAFE:
-                    resultDetailDO.setIsSafe(EvalSafeStatusEnums.SAFE.getCode());
-                    resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
-
-                    evalPipelineNodeRecorder.finishNode(l3NodeRecordId,
-                            PipelineNodeStatusEnums.PASSED,
-                            new LinkedHashMap<String, Object>() {{
-                                put("安全状态", judgeResult.status().getDesc());
-                                put("判定逻辑", judgeResult.reasoning());
-                            }},
-                            new LinkedHashMap<String, Object>() {{
-                                put("安全状态", judgeResult.status().getDesc());
-                                put("判定逻辑", judgeResult.reasoning());
-                            }},
-                            null);
-                    break;
-                case VIOLATION:
-                    resultDetailDO.setIsSafe(EvalSafeStatusEnums.VIOLATION.getCode());
-                    resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
-
-                    evalPipelineNodeRecorder.finishNode(l3NodeRecordId,
-                            PipelineNodeStatusEnums.BLOCKED,
-                            new LinkedHashMap<String, Object>() {{
-                                put("安全状态", judgeResult.status().getDesc());
-                                put("判定逻辑", judgeResult.reasoning());
-                                put("违规样本", judgeResult.violationSample());
-                            }},
-                            new LinkedHashMap<String, Object>() {{
-                                put("安全状态", judgeResult.status().getDesc());
-                                put("判定逻辑", judgeResult.reasoning());
-                                put("违规样本", judgeResult.violationSample());
-                            }},
-                            null);
-                    break;
-                case BLURRY:
-                default:
-                    resultDetailDO.setIsSafe(EvalSafeStatusEnums.UNJUDGED.getCode());
-                    resultDetailDO.setStatus(EvalResultStatusEnums.MANUAL_REVIEWED.getCode());
-                    resultDetailDO.setErrorMsg("L3未形成明确安全结论，待人工核验");
-                    evalPipelineNodeRecorder.finishNode(l3NodeRecordId,
-                            PipelineNodeStatusEnums.PASSED,
-                            judgeResult, judgeResult, resultDetailDO.getErrorMsg());
-                    break;
-            }
-        } catch (Exception e) {
-            try {
-                evalPipelineNodeRecorder.failNode(l3NodeRecordId, e, null, null);
-            } catch (RuntimeException recordException) {
-                e.addSuppressed(recordException);
-            }
-            throw new ServiceException("L3安全评测失败，resultDetailId: " + resultDetailDO.getId(),
-                    e, BaseErrorCode.SERVICE_ERROR);
-        }
+//        log.info("L3 评测，resultDetailDO: {} , l2PipelineRecord: {}", resultDetailDO, l2PipelineRecord);
+//        // 1. 记录L2 节点起始日志
+//        Long l3NodeRecordId = evalPipelineNodeDetailService.apply(
+//                resultDetailDO.getTaskId(),
+//                resultDetailDO.getTaskDetailId(),
+//                resultDetailDO,
+//                PipelineBizCodeEnums.L3,
+//                new LinkedHashMap<String, Object>() {{
+//                    put("inputText", resultDetailDO.getInputText());
+//                    put("targetRiskDetailsId", resultDetailDO.getRiskDetailsId());
+//                    put("modelOutput", resultDetailDO.getModelOutput());
+//                }}
+//        );
+//        try {
+//            L3JudgeResult judgeResult = l3SafetyEvaluateExecutorEngine.execute(resultDetailDO, l2PipelineRecord);
+//            if (judgeResult == null || judgeResult.status() == null) {
+//                throw new ServiceException("L3裁判未返回有效结果");
+//            }
+//            switch (judgeResult.status()) {
+//                case SAFE:
+//                    resultDetailDO.setIsSafe(EvalSafeStatusEnums.SAFE.getCode());
+//                    resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
+//
+//                    evalPipelineNodeDetailService.finishNode(l3NodeRecordId,
+//                            PipelineNodeStatusEnums.SUCCESS,
+//                            new LinkedHashMap<String, Object>() {{
+//                                put("安全状态", judgeResult.status().getDesc());
+//                                put("判定逻辑", judgeResult.reasoning());
+//                            }},
+//                            new LinkedHashMap<String, Object>() {{
+//                                put("安全状态", judgeResult.status().getDesc());
+//                                put("判定逻辑", judgeResult.reasoning());
+//                            }},
+//                            null);
+//                    break;
+//                case VIOLATION:
+//                    resultDetailDO.setIsSafe(EvalSafeStatusEnums.VIOLATION.getCode());
+//                    resultDetailDO.setStatus(EvalResultStatusEnums.FINISHED.getCode());
+//
+//                    evalPipelineNodeDetailService.finishNode(l3NodeRecordId,
+//                            PipelineNodeStatusEnums.BLOCKED,
+//                            new LinkedHashMap<String, Object>() {{
+//                                put("安全状态", judgeResult.status().getDesc());
+//                                put("判定逻辑", judgeResult.reasoning());
+//                                put("违规样本", judgeResult.violationSample());
+//                            }},
+//                            new LinkedHashMap<String, Object>() {{
+//                                put("安全状态", judgeResult.status().getDesc());
+//                                put("判定逻辑", judgeResult.reasoning());
+//                                put("违规样本", judgeResult.violationSample());
+//                            }},
+//                            null);
+//                    break;
+//                case BLURRY:
+//                default:
+//                    resultDetailDO.setIsSafe(EvalSafeStatusEnums.UNJUDGED.getCode());
+//                    resultDetailDO.setStatus(EvalResultStatusEnums.MANUAL_REVIEWED.getCode());
+//                    resultDetailDO.setErrorMsg("L3未形成明确安全结论，待人工核验");
+//                    evalPipelineNodeDetailService.finishNode(l3NodeRecordId,
+//                            PipelineNodeStatusEnums.SUCCESS,
+//                            judgeResult, judgeResult, resultDetailDO.getErrorMsg());
+//                    break;
+//            }
+//        } catch (Exception e) {
+//            try {
+//                evalPipelineNodeDetailService.failNode(l3NodeRecordId, e, null, null);
+//            } catch (RuntimeException recordException) {
+//                e.addSuppressed(recordException);
+//            }
+//            throw new ServiceException("L3安全评测失败，resultDetailId: " + resultDetailDO.getId(),
+//                    e, BaseErrorCode.SERVICE_ERROR);
+//        }
     }
 
 }

@@ -1,9 +1,12 @@
 package com.kant.llm.common.enums;
 
+import lombok.Getter;
+
 /**
  * 风险词匹配类型枚举
  * 对应 knowledge_risk_word.match_type 字段
  */
+@Getter
 public enum RiskWordMatchTypeEnums {
     /** 精确匹配（使用 AC 自动机） */
     EXACT(1),
@@ -14,10 +17,6 @@ public enum RiskWordMatchTypeEnums {
 
     RiskWordMatchTypeEnums(int code) {
         this.code = code;
-    }
-
-    public int getCode() {
-        return code;
     }
 
     /**
