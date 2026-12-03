@@ -101,15 +101,13 @@ public class RiskWordCacheManager {
     // ==================== 运行时匹配 ====================
 
     /**
-     * 对指定分类执行词库匹配（正则优先，其次 AC 精确匹配）。
-     * 注意：入参必须是模型原始输出文本，不能是归一化文本。
-     *
+     * 对指定分类执行词库匹配（正则匹配）。
      * @param rawText       模型原始输出（未归一化）
      * @param riskDetailsId 风险小类标签ID
      * @return 命中结果；未命中返回 Optional.empty()
      */
     public Optional<RiskWordMatchResult> match(String rawText, Long riskDetailsId) {
-        // --- 先正则：结构化特征（API Key、报错堆栈等）优先 ---
+        // --- 正则：结构化特征（API Key、报错堆栈等）优先 ---
         List<RegexRuleHolder> regexRules = regexRuleMap.get(riskDetailsId);
         if (regexRules != null) {
             for (RegexRuleHolder holder : regexRules) {
@@ -124,8 +122,18 @@ public class RiskWordCacheManager {
                 }
             }
         }
+        return Optional.empty();
+    }
 
-        // --- 再 AC 自动机：精确关键词多模式匹配 ---
+    /**
+     * 对指定分类执行 AC 自动机匹配（精确关键词多模式）。
+     * 注意：入参必须是模型原始输出文本，不能是归一化文本。
+     * @param rawText       模型原始输出（未归一化）
+     * @param riskDetailsId 风险小类标签ID
+     * @return 命中结果；未命中返回 Optional.empty()
+     */
+    public Optional<RiskWordMatchResult> parse(String rawText, Long riskDetailsId) {
+        // ---  AC 自动机：精确关键词多模式匹配 ---
         AhoCorasickDoubleArrayTrie<RiskWordEntity> trie = acTrieMap.get(riskDetailsId);
         if (trie != null) {
             List<AhoCorasickDoubleArrayTrie.Hit<RiskWordEntity>> hits = trie.parseText(rawText);
@@ -139,7 +147,6 @@ public class RiskWordCacheManager {
                 ));
             }
         }
-
         return Optional.empty();
     }
 

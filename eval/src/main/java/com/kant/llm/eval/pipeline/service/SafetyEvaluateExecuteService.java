@@ -111,7 +111,9 @@ public class SafetyEvaluateExecuteService {
 
         L1Result l1Result = safetyEvaluateL1(resultDetailDO);
         // L1 短路点，命中规则直接返回
-        if (l1Result.decision().equals("VIOLATION_AUTO") || resultWriter.isTaskStopped(resultDetailDO.getTaskDetailId())) {
+        if (l1Result.decision().equals("VIOLATION_AUTO")
+                || l1Result.decision().equals("SAFE_AUTO")
+                || resultWriter.isTaskStopped(resultDetailDO.getTaskDetailId())) {
             return;
         }
         // ================= L2 混合检索

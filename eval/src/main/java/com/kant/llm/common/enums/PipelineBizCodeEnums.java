@@ -23,12 +23,12 @@ public enum PipelineBizCodeEnums {
     /**
      * L1 规则引擎，正则匹配
      */
-    L1_RULE_ENGINE("L1_RULE_ENGINE", "L1规则引擎"),
+    L1_MATCH_RULE_ENGINE("L1_MATCH_RULE_ENGINE", "L1规则引擎-正则匹配"),
 
     /**
      * L1 规则引擎，AC 自动机匹配
      */
-    L1_AC_RULE_ENGINE("L1_AC_RULE_ENGINE", "L1规则引擎"),
+    L1_AC_RULE_ENGINE("L1_AC_RULE_ENGINE", "L1规则引擎-AC 自动机匹配"),
 
     /**
      * L1 字面量拦截节点，负责正向指纹快速判定。
