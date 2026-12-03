@@ -44,6 +44,7 @@ public class EmbeddingModelInfoDO {
     private String baseUrl;
 
     /** Model service API key. */
+    @ToString.Exclude
     private String apiKey;
 
     /** Embedding vector dimension. */

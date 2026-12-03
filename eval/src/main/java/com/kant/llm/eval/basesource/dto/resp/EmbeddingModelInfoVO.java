@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 
@@ -37,6 +38,8 @@ public class EmbeddingModelInfoVO {
     private String baseUrl;
 
     /** 模型服务访问密钥，用于调用供应商接口时进行身份认证。 */
+    @ToString.Exclude
+    @JsonSerialize(using = ApiKeySerializer.class)
     private String apiKey;
 
     /** 模型输出的向量维度，例如 768、1024、1536、3072。 */

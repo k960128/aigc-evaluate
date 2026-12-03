@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * 创建向量模型信息请求参数。
@@ -31,6 +32,7 @@ public class CreateEmbeddingModelInfoRequest {
     private String baseUrl;
 
     /** 模型服务访问密钥，用于调用供应商接口时进行身份认证。 */
+    @ToString.Exclude
     private String apiKey;
 
     /** 模型输出的向量维度，例如 768、1024、1536、3072，后续创建向量库集合时需要保持一致。 */

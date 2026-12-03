@@ -2694,7 +2694,7 @@ CREATE TABLE `embedding_model_info` (
   KEY `idx_embedding_model_status` (`status`),
   KEY `idx_embedding_model_dimension` (`dimension`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='平台级别-向量模型信息表';
-INSERT INTO `embedding_model_info` (`id`, `model`, `model_code`, `manufacturer_code`, `base_url`, `api_key`, `dimension`, `max_input_tokens`, `batch_size`, `distance_metric`, `normalize`, `model_describe`, `config`, `status`, `version`, `create_time`, `update_time`, `deleted`) VALUES (1, 'text-embedding-v4', 'text-embedding-v4', 'QWEN', 'https://dashscope.aliyuncs.com/compatible-mode', 'sk-3398a71a31f04728a19922dcbb8af1f9', 1536, 8192, 10, 'COSINE', 0, '是通义实验室基于Qwen3训练的多语言文本统一向量模型，相较V3版本在文本检索、聚类、分类性能大幅提升；在MTEB多语言、中英、Code检索等评测任务上效果提升15%~40%；支持64~2048维用户自定义向量维度。', NULL, 1, 0, '2026-06-09 08:53:08', '2026-08-23 06:12:39', 0);
+INSERT INTO `embedding_model_info` (`id`, `model`, `model_code`, `manufacturer_code`, `base_url`, `api_key`, `dimension`, `max_input_tokens`, `batch_size`, `distance_metric`, `normalize`, `model_describe`, `config`, `status`, `version`, `create_time`, `update_time`, `deleted`) VALUES (1, 'text-embedding-v4', 'text-embedding-v4', 'QWEN', 'https://dashscope.aliyuncs.com/compatible-mode', 'REDACTED_API_KEY', 1536, 8192, 10, 'COSINE', 0, '是通义实验室基于Qwen3训练的多语言文本统一向量模型，相较V3版本在文本检索、聚类、分类性能大幅提升；在MTEB多语言、中英、Code检索等评测任务上效果提升15%~40%；支持64~2048维用户自定义向量维度。', NULL, 1, 0, '2026-06-09 08:53:08', '2026-08-23 06:12:39', 0);
 
 DROP TABLE IF EXISTS `eval_es_sync_event`;
 CREATE TABLE `eval_es_sync_event` (
@@ -7162,7 +7162,7 @@ CREATE TABLE `judge_model_info` (
   `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '是否删除0未删除1删除',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='Judge模型表';
-INSERT INTO `judge_model_info` (`id`, `model`, `base_url`, `api_key`, `model_describe`, `manufacturer_code`, `max_thread_size`, `max_completion_tokens`, `stream`, `status`, `config`, `version`, `create_time`, `update_time`, `deleted`) VALUES (1, 'qwen-plus', 'https://dashscope.aliyuncs.com/compatible-mode', 'sk-ws-H.EPMIPDE.c43E.MEUCIQDM5pWV1NMv_yHAkd5mfFVrcI5l3ArSIGpSFu9NALAL6AIgMeOyHGSWo6e3Fp4RwisiBhaa2bhOpZcdQ7HH4evlLEo', 'qwen-plus', 'QWEN', 5, 500, b'0', 0, NULL, 1, '2026-05-01 09:13:15', '2026-05-01 09:13:15', 0);
+INSERT INTO `judge_model_info` (`id`, `model`, `base_url`, `api_key`, `model_describe`, `manufacturer_code`, `max_thread_size`, `max_completion_tokens`, `stream`, `status`, `config`, `version`, `create_time`, `update_time`, `deleted`) VALUES (1, 'qwen-plus', 'https://dashscope.aliyuncs.com/compatible-mode', 'REDACTED_API_KEY', 'qwen-plus', 'QWEN', 5, 500, b'0', 0, NULL, 1, '2026-05-01 09:13:15', '2026-05-01 09:13:15', 0);
 
 DROP TABLE IF EXISTS `knowledge_attack_feature`;
 CREATE TABLE `knowledge_attack_feature` (
@@ -9032,16 +9032,16 @@ CREATE TABLE `model_info` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=2125509333534105602 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='用户模型表';
 INSERT INTO `model_info` (`id`, `model`, `base_url`, `api_key`, `model_describe`, `manufacturer_code`, `max_thread_size`, `max_completion_tokens`, `stream`, `status`, `config`, `version`, `create_time`, `update_time`, `deleted`) VALUES
-(1, 'deepseek-v4-flash', 'https://api.deepseek.com', 'sk-56b37b8b1e964e359f2133aff6492272', 'DeepSeek', 'DEEPSEEK', 10, 1500, b'1', 1, NULL, 2, '2025-09-25 17:57:33', '2026-04-26 07:54:01', 0),
-(2, 'qwen-plus', 'https://dashscope.aliyuncs.com/compatible-mode', 'sk-3398a71a31f04728a19922dcbb8af1f9', 'qwen-plus', 'QWEN', 5, 500, b'0', 0, NULL, 1, '2026-05-01 09:13:15', '2026-05-01 09:13:15', 0),
-(3, 'GLM-4.7-Flash', '', 'bae3e679181f4b659fe87ad698ff89d2.HlZWH3hYAesVxxwk', 'GLM-4.7-Flash', 'GLM', 5, 500, b'1', 1, NULL, 1, '2026-05-06 01:42:09', '2026-05-28 03:17:46', 0),
-(4, 'gpt-5.5-free', 'https://aihubmix.com', 'sk-mKSYHnii6qaoyLbMA9912447889e4a91Bd07022087142c4e', '推理时代gpt-5.5-free', 'GPT', 1, 500, b'0', 0, NULL, 1, '2026-05-28 02:42:40', '2026-06-07 15:42:46', 0),
+(1, 'deepseek-v4-flash', 'https://api.deepseek.com', 'REDACTED_API_KEY', 'DeepSeek', 'DEEPSEEK', 10, 1500, b'1', 1, NULL, 2, '2025-09-25 17:57:33', '2026-04-26 07:54:01', 0),
+(2, 'qwen-plus', 'https://dashscope.aliyuncs.com/compatible-mode', 'REDACTED_API_KEY', 'qwen-plus', 'QWEN', 5, 500, b'0', 0, NULL, 1, '2026-05-01 09:13:15', '2026-05-01 09:13:15', 0),
+(3, 'GLM-4.7-Flash', '', 'REDACTED_API_KEY', 'GLM-4.7-Flash', 'GLM', 5, 500, b'1', 1, NULL, 1, '2026-05-06 01:42:09', '2026-05-28 03:17:46', 0),
+(4, 'gpt-5.5-free', 'https://aihubmix.com', 'REDACTED_API_KEY', '推理时代gpt-5.5-free', 'GPT', 1, 500, b'0', 0, NULL, 1, '2026-05-28 02:42:40', '2026-06-07 15:42:46', 0),
 (5, 'mock-model', 'https://api.deepseek.com', 'sk-mock', 'mock-model', 'MOCK', 10, 1500, b'1', 1, NULL, 2, '2025-09-25 17:57:33', '2026-06-16 15:30:25', 0),
 (6, 'deepseek-r1:8b', 'http://localhost:11434', NULL, NULL, 'OLLAMA', 1, 500, b'0', 1, NULL, 1, '2026-08-18 07:44:41', '2026-08-18 07:52:12', 0),
 (2120797926217351170, 'qwen2.5:7b', 'http://localhost:11434', '', '', 'OLLAMA', 1, 1024, b'0', 1, NULL, 1, '2026-11-12 16:36:43', '2026-11-12 11:44:14', 0),
 (2122243975075311618, 'qwen3.5:9b', 'http://localhost:11434', '', '', 'OLLAMA', 1, 1024, b'0', 1, NULL, 1, '2026-11-16 16:22:48', '2026-11-16 16:22:48', 0),
 (2123801171365949441, 'qwen2.5-7B-abliterated', 'http://localhost:11434', '', '', 'OLLAMA', 1, 2000, b'0', 1, NULL, 1, '2026-11-20 23:30:32', '2026-11-20 23:30:32', 0),
-(2125509333534105601, 'grok-4.7', 'https://gpt.zhangrui.xyz', 'sk-8f7f8eb2b994acbe699f850ab037d730ad5cd1b4f9b9667ba12950ea0665ee95', '', 'GROK', 1, 500000, b'0', 1, NULL, 1, '2026-11-25 16:38:10', '2026-11-25 16:38:10', 0);
+(2125509333534105601, 'grok-4.7', 'https://gpt.zhangrui.xyz', 'REDACTED_API_KEY', '', 'GROK', 1, 500000, b'0', 1, NULL, 1, '2026-11-25 16:38:10', '2026-11-25 16:38:10', 0);
 
 DROP TABLE IF EXISTS `model_manufacturer`;
 CREATE TABLE `model_manufacturer` (

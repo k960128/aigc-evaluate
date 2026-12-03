@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * Embedding 模型运行配置。
@@ -28,6 +29,7 @@ public class EmbeddingModelInfo {
     private String modelCode;
 
     /** 模型服务访问密钥。 */
+    @ToString.Exclude
     private String apiKey;
 
     /** 模型服务基础地址。 */

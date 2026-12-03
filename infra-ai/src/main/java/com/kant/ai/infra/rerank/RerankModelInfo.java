@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * Rerank 模型运行配置。
@@ -29,6 +30,7 @@ public class RerankModelInfo {
     private String model;
 
     /** 模型服务访问密钥。 */
+    @ToString.Exclude
     private String apiKey;
 
     /** 模型服务基础地址，部分厂商 SDK 暂不需要使用该字段。 */

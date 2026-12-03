@@ -12,6 +12,7 @@ import com.kant.llm.eval.basesource.dto.req.CreateModelManufacturerRequest;
 import com.kant.llm.eval.basesource.dto.req.ModelConnectivityTestRequest;
 import com.kant.llm.eval.basesource.dto.req.UpdateModelInfoRequest;
 import com.kant.llm.eval.basesource.dto.req.UpdateModelManufacturerRequest;
+import com.kant.llm.eval.basesource.dto.resp.ApiKeySerializer;
 import com.kant.llm.eval.basesource.dto.resp.ModelInfoVO;
 import com.kant.llm.eval.basesource.dto.resp.ModelManufacturerVO;
 import com.kant.llm.eval.basesource.service.ModelInfoService;
@@ -156,7 +157,10 @@ public class SourceController {
         if (entity == null) {
             return Results.success(null);
         }
-        BeanUtils.copyProperties(request, entity);
+        BeanUtils.copyProperties(request, entity, "apiKey");
+        if (request.getApiKey() != null && !ApiKeySerializer.MASKED_API_KEY.equals(request.getApiKey())) {
+            entity.setApiKey(request.getApiKey());
+        }
         modelInfoService.updateById(entity);
         return Results.success(convertToModelInfoVO(entity));
     }
@@ -255,6 +259,18 @@ public class SourceController {
      */
     @PostMapping("/model/testConnectivity")
     public Result<ModelConnectionResponse> testModelConnectivity(@RequestBody ModelConnectivityTestRequest request) {
+        // 已保存模型回传遮罩时，使用数据库中的整套连接配置，避免密钥发送到被修改的地址。
+        if (ApiKeySerializer.MASKED_API_KEY.equals(request.getApiKey())) {
+            ModelInfoDO storedModel = request.getModelId() == null
+                    ? null : modelInfoService.getById(request.getModelId());
+            if (storedModel == null) {
+                throw new ServiceException("请重新输入 API Key 后进行连通性测试");
+            }
+            request.setModel(storedModel.getModel());
+            request.setBaseUrl(storedModel.getBaseUrl());
+            request.setManufacturerCode(storedModel.getManufacturerCode());
+            request.setApiKey(storedModel.getApiKey());
+        }
         // 转换 manufacturerCode 为 ModelManufacturerEnum
         ModelManufacturerEnum manufacturerEnum;
         try {

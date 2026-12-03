@@ -32,6 +32,7 @@ public class ModelInfoDO {
     private String baseUrl;
 
     /** 应用密钥 */
+    @ToString.Exclude
     private String apiKey;
 
     /**

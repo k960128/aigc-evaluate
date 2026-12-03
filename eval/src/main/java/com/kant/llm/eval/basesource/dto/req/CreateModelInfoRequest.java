@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.Map;
 
@@ -20,6 +21,7 @@ public class CreateModelInfoRequest {
     /** 模型URL */
     private String baseUrl;
     /** 应用密钥 */
+    @ToString.Exclude
     private String apiKey;
     /** 厂商编码 */
     private String manufacturerCode;

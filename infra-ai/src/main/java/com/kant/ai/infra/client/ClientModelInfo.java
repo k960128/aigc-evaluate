@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * 模型信息
@@ -17,6 +18,7 @@ public class ClientModelInfo {
 
     private Long modelId;
     private String model;
+    @ToString.Exclude
     private String apiKey;
     private String baseUrl;
     /**

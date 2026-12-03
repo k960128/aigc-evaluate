@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 /**
  * 模型连通性测试请求
@@ -20,6 +21,7 @@ public class ModelConnectivityTestRequest {
     /** 模型URL */
     private String baseUrl;
     /** 应用密钥 */
+    @ToString.Exclude
     private String apiKey;
     /** 厂商编码 */
     private String manufacturerCode;

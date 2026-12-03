@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -30,6 +31,8 @@ public class ModelInfoVO {
     private String baseUrl;
 
     /** 应用密钥 */
+    @ToString.Exclude
+    @JsonSerialize(using = ApiKeySerializer.class)
     private String apiKey;
 
     /** 模型描述 */
