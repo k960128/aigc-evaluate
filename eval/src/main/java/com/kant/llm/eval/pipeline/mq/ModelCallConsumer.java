@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 @RocketMQMessageListener(
         topic = EvalMqTopics.MODEL_CALL_TOPIC,
         consumerGroup = "aigc-eval-model-call-consumer-group",
-        maxReconsumeTimes = 1
+        maxReconsumeTimes = 0
 )
 public class ModelCallConsumer implements RocketMQListener<MessageWrapper<ModelCallMessage>> {
 

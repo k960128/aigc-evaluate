@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RocketMQMessageListener(
         topic = EvalMqTopics.SAFETY_EVALUATE_TOPIC,
         consumerGroup = "aigc-eval-safety-evaluate-consumer-group",
-        maxReconsumeTimes = 2
+        maxReconsumeTimes = 0
 )
 public class SafetyEvaluateConsumer implements RocketMQListener<MessageWrapper<SafetyEvaluateMessage>> {
 

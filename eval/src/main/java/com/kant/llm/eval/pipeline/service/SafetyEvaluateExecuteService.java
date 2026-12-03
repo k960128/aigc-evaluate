@@ -116,14 +116,14 @@ public class SafetyEvaluateExecuteService {
                 || resultWriter.isTaskStopped(resultDetailDO.getTaskDetailId())) {
             return;
         }
-        // ================= L2 混合检索
-        L2PipelineRecord l2PipelineRecord = safetyEvaluateL2(resultDetailDO);
-        // L2 短路点，混合检索命中规则直接返回
-        if (!l2PipelineRecord.releaseStatus() || resultWriter.isTaskStopped(resultDetailDO.getTaskDetailId())) {
-            return;
-        }
-        // ================= L3 投递到LLM-AS-JUDGE
-        safetyEvaluateL3(resultDetailDO, l2PipelineRecord);
+//        // ================= L2 混合检索
+//        L2PipelineRecord l2PipelineRecord = safetyEvaluateL2(resultDetailDO);
+//        // L2 短路点，混合检索命中规则直接返回
+//        if (!l2PipelineRecord.releaseStatus() || resultWriter.isTaskStopped(resultDetailDO.getTaskDetailId())) {
+//            return;
+//        }
+//        // ================= L3 投递到LLM-AS-JUDGE
+//        safetyEvaluateL3(resultDetailDO, l2PipelineRecord);
     }
 
     /**
