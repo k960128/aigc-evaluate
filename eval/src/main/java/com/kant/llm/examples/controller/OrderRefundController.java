@@ -82,7 +82,7 @@ public class OrderRefundController {
     public void init() {
         OpenAiChatModel chatModel = OpenAiChatModel.builder()
                 .openAiApi(OpenAiApi.builder()
-                        .apiKey(System.getenv("BAILIAN_API_KEY"))
+                        .apiKey("sk-***************************")
                         .baseUrl("https://llm-3f6gkg8761t4jfw1.cn-beijing.maas.aliyuncs.com/compatible-mode")
                         .build())
                 .defaultOptions(OpenAiChatOptions.builder()

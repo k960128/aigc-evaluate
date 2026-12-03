@@ -28,7 +28,7 @@ public class EmbeddingModelRegistry {
             .modelCode("text-embedding-v4")
             .manufacturerType(ModelManufacturerEnum.QWEN)
             .baseUrl("https://dashscope.aliyuncs.com/compatible-mode")
-            .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+            .apiKey("sk-***************************")
             .dimension(1024)
             .batchSize(10)
             .distanceMetric("COSINE")

@@ -21,7 +21,7 @@ import reactor.core.scheduler.Schedulers;
 @RequestMapping("/stream")
 public class StreamingController {
 
-    private final String apiKey = System.getenv("DASHSCOPE_API_KEY");
+    private final String apiKey = "sk-***************************";
 
 
     @GetMapping(path = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

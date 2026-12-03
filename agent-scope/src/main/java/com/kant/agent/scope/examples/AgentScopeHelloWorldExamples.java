@@ -18,7 +18,7 @@ public class AgentScopeHelloWorldExamples {
                 .name("Jarvis")
                 .sysPrompt("你是一个名为 Jarvis 的助手")
                 .model(DashScopeChatModel.builder()
-                        .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                        .apiKey("sk-***************************")
                         .modelName("qwen3-max")
                         .build())
                 .toolkit(toolkit)

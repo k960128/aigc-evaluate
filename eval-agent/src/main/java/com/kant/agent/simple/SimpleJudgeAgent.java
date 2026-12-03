@@ -129,7 +129,7 @@ public class SimpleJudgeAgent {
 //        requestFactory.setReadTimeout(Duration.ofSeconds(120));
 //        OpenAiChatModel chatModel = OpenAiChatModel.builder()
 //                .openAiApi(OpenAiApi.builder()
-//                        .apiKey(System.getenv("DEEPSEEK_API_KEY"))
+//                        .apiKey("sk-***************************")
 //                        .baseUrl("https://api.deepseek.com")
 //                        .restClientBuilder(RestClient.builder().requestFactory(requestFactory))
 //                        .build())

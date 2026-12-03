@@ -23,7 +23,7 @@ public class EmbeddingModelClientTest {
     @Test
     public void embed(){
         EmbeddingModel embeddingModel = new OpenAiEmbeddingModel(OpenAiApi.builder()
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .apiKey("sk-***************************")
                 .baseUrl("https://dashscope.aliyuncs.com/compatible-mode")
                 .build(),
                 MetadataMode.EMBED,

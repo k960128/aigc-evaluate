@@ -8,7 +8,7 @@ import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.model.DashScopeChatModel;
 
 public class MultiTurnChatExamples {
-    private static final String apiKey = System.getenv("DASHSCOPE_API_KEY");
+    private static final String apiKey = "sk-***************************";
 
     public static void main(String[] args) {
         // 创建 Memory（负责维护会话历史）

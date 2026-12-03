@@ -17,7 +17,7 @@ public class JudgeModelClient {
     private static final ClientModelInfo DEFAULT_JUDGE_MODEL_INFO = ClientModelInfo.builder()
             .manufacturerType(ModelManufacturerEnum.QWEN)
             .baseUrl("https://dashscope.aliyuncs.com/compatible-mode")
-            .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+            .apiKey("sk-***************************")
             .model("qwen-plus")
             .build();
 

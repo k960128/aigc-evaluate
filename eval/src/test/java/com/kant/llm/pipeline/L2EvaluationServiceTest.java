@@ -189,7 +189,7 @@ public class L2EvaluationServiceTest {
     private RerankModel getRerankModel() {
         return new DashScopeRerankModel(DashScopeApi
                 .builder()
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .apiKey("sk-***************************")
                 .build(),
                 DashScopeRerankOptions
                         .builder()

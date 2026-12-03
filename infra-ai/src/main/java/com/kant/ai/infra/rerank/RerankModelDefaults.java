@@ -22,7 +22,7 @@ final class RerankModelDefaults {
                 .model(DEFAULT_MODEL_CODE)
                 .manufacturerType(ModelManufacturerEnum.QWEN)
                 .baseUrl("https://dashscope.aliyuncs.com/compatible-mode")
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .apiKey("sk-***************************")
                 .topN(5)
                 .status(true)
                 .build();

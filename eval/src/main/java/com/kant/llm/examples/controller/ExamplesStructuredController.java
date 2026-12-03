@@ -42,7 +42,7 @@ public class ExamplesStructuredController {
      public void init() {
 //          OpenAiChatModel chatModel = OpenAiChatModel.builder()
 //                  .openAiApi(OpenAiApi.builder()
-//                          .apiKey(System.getenv("BAILIAN_API_KEY"))
+//                          .apiKey("sk-***************************")
 //                          .baseUrl("https://llm-3f6gkg8761t4jfw1.cn-beijing.maas.aliyuncs.com/compatible-mode")
 //                          .build())
 //                  .defaultOptions(OpenAiChatOptions.builder()
@@ -57,7 +57,7 @@ public class ExamplesStructuredController {
 //                  .build();
 
           ZhiPuAiChatModel chatModel = new ZhiPuAiChatModel(ZhiPuAiApi.builder()
-                  .apiKey(System.getenv("GLM_API_KEY"))
+                  .apiKey("sk-***************************")
                   .build(),
                   ZhiPuAiChatOptions.builder()
                           .model("GLM-4.7-Flash")

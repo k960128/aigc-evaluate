@@ -14,7 +14,7 @@ import java.nio.file.Paths;
 
 public class PersistentChatExamples {
 
-    private static final String apiKey = System.getenv("DASHSCOPE_API_KEY");
+    private static final String apiKey = "sk-***************************";
 
     public static void main(String[] args) {
         String sessionId = "user_hollis_session";

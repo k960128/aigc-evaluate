@@ -302,7 +302,7 @@ public class HITLReactAgent {
     public static void main(String[] args) {
         OpenAiChatModel chatModel = OpenAiChatModel.builder()
                 .openAiApi(OpenAiApi.builder()
-                        .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                        .apiKey("sk-***************************")
                         .baseUrl("https://dashscope.aliyuncs.com/compatible-mode")
                         .build())
                 .defaultOptions(
