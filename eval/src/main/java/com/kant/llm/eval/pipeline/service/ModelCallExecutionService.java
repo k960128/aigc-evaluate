@@ -189,6 +189,7 @@ public class ModelCallExecutionService {
                 .taskId(resultDetail.getTaskId())
                 .taskDetailId(resultDetail.getTaskDetailId())
                 .resultDetail(resultDetail)
+                .nodeStatus(PipelineNodeStatusEnums.RUNNING)
                 .bizCode(PipelineBizCodeEnums.MODEL_CALL)
                 .inputSnapshot(buildModelCallInputSnapshot(clientModelInfo, resultDetail))
                 .build());

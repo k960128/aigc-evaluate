@@ -17,9 +17,10 @@ public enum PipelineNodeStatusEnums {
 
     /** 跳过：节点因为前置状态、幂等或业务条件未实际执行。 */
     SKIPPED("SKIPPED", "跳过"),
+
     /** 执行中：节点已经开始处理，但还没有产生最终结果。 */
     RUNNING("RUNNING", "执行中"),
-//
+
     /** 通过：节点处理完成，并允许样本进入后续流程或完成当前阶段。 */
     SUCCESS("SUCCESS", "成功"),
 

@@ -10,13 +10,14 @@ import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 
 /**
- * 模型调用消费者
+ * 模型调用消费者,只调用一次
  */
 @Slf4j
 @Component
 @RocketMQMessageListener(
         topic = EvalMqTopics.MODEL_CALL_TOPIC,
-        consumerGroup = "aigc-eval-model-call-consumer-group"
+        consumerGroup = "aigc-eval-model-call-consumer-group",
+        maxReconsumeTimes = 1
 )
 public class ModelCallConsumer implements RocketMQListener<MessageWrapper<ModelCallMessage>> {
 

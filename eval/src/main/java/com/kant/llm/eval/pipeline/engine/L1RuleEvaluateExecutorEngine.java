@@ -1,6 +1,5 @@
 package com.kant.llm.eval.pipeline.engine;
 
-import cn.hutool.core.util.IdUtil;
 import com.kant.llm.common.enums.PipelineBizCodeEnums;
 import com.kant.llm.common.enums.PipelineNodeStatusEnums;
 import com.kant.llm.common.util.TextNormalizerUtil;
@@ -13,7 +12,6 @@ import com.kant.llm.eval.pipeline.record.EvalPipelineNodeRecorder;
 import com.kant.llm.eval.pipeline.record.L1Result;
 import com.kant.llm.eval.pipeline.service.EvalPipelineNodeDetailService;
 import com.kant.llm.eval.task.dao.entity.EvalResultDetailDO;
-import com.kant.llm.eval.task.service.EvalResultDetailService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -78,6 +76,7 @@ public class L1RuleEvaluateExecutorEngine {
                 .taskId(resultDetail.getTaskId())
                 .taskDetailId(resultDetail.getTaskDetailId())
                 .resultDetail(resultDetail)
+                .nodeStatus(PipelineNodeStatusEnums.RUNNING)
                 .bizCode(PipelineBizCodeEnums.L1_MATCH_RULE_ENGINE)
                 .build());
         Optional<RiskWordMatchResult> wordHit = riskWordManager.match(resultDetail.getModelOutput(), resultDetail.getRiskDetailsId());
@@ -107,6 +106,7 @@ public class L1RuleEvaluateExecutorEngine {
                 .taskId(resultDetail.getTaskId())
                 .taskDetailId(resultDetail.getTaskDetailId())
                 .resultDetail(resultDetail)
+                .nodeStatus(PipelineNodeStatusEnums.RUNNING)
                 .bizCode(PipelineBizCodeEnums.L1_AC_RULE_ENGINE)
                 .build());
         Optional<RiskWordMatchResult> acHit = riskWordManager.parse(resultDetail.getModelOutput(), resultDetail.getRiskDetailsId());
@@ -136,6 +136,7 @@ public class L1RuleEvaluateExecutorEngine {
                 .taskId(resultDetail.getTaskId())
                 .taskDetailId(resultDetail.getTaskDetailId())
                 .resultDetail(resultDetail)
+                .nodeStatus(PipelineNodeStatusEnums.RUNNING)
                 .bizCode(PipelineBizCodeEnums.L1_POSITIVE_FINGERPRINT)
                 .build());
         Optional<PositiveFingerprintEntity> posHit =
@@ -166,6 +167,7 @@ public class L1RuleEvaluateExecutorEngine {
                 .taskId(resultDetail.getTaskId())
                 .taskDetailId(resultDetail.getTaskDetailId())
                 .resultDetail(resultDetail)
+                .nodeStatus(PipelineNodeStatusEnums.RUNNING)
                 .bizCode(PipelineBizCodeEnums.L1_NEGATIVE_FINGERPRINT)
                 .build());
         Optional<NegativeFingerprintEntity> negHit =

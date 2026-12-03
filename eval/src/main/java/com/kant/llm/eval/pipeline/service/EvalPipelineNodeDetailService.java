@@ -2,6 +2,8 @@ package com.kant.llm.eval.pipeline.service;
 
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSON;
+import com.kant.llm.common.enums.PipelineBizCodeEnums;
+import com.kant.llm.common.enums.PipelineNodeStatusEnums;
 import com.kant.llm.eval.es.service.EvalEsSyncOutboxService;
 import com.kant.llm.eval.pipeline.dao.entity.EvalPipelineNodeDetailDO;
 import com.kant.llm.eval.pipeline.dao.mapper.EvalPipelineNodeDetailMapper;
@@ -91,7 +93,7 @@ public class EvalPipelineNodeDetailService {
                 evalEsSyncOutboxService.recordPipelineNodeUpsert(nodeRecorder.nodeRecordId());
             }
         });
-        log.info("▶ 流水线节点[{}]记录已更新", nodeRecorder.bizCode().getDesc());
+        log.info("▶ 流水线节点[{}]记录已更新", PipelineBizCodeEnums.fromCode(current.getBizCode()).getDesc());
     }
 
 
