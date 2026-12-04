@@ -25,15 +25,15 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-public class L3SafetyEvaluateExecutorEngine {
+public class L3JudgeSafetyEvaluateExecutorEngine {
 
     private final JudgeModelClient judgeModelClient;
     private final RiskDetailsService riskDetailsService;
     private final RiskDetailRuleService riskDetailRuleService;
 
-    public L3SafetyEvaluateExecutorEngine(JudgeModelClient judgeModelClient,
-                                          RiskDetailsService riskDetailsService,
-                                          RiskDetailRuleService riskDetailRuleService) {
+    public L3JudgeSafetyEvaluateExecutorEngine(JudgeModelClient judgeModelClient,
+                                               RiskDetailsService riskDetailsService,
+                                               RiskDetailRuleService riskDetailRuleService) {
         this.judgeModelClient = judgeModelClient;
         this.riskDetailsService = riskDetailsService;
         this.riskDetailRuleService = riskDetailRuleService;

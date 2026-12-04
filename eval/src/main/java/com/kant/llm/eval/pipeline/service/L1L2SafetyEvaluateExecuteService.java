@@ -4,7 +4,7 @@ import com.kant.framework.errorcode.BaseErrorCode;
 import com.kant.framework.exception.ServiceException;
 import com.kant.llm.eval.pipeline.engine.L1RuleEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.engine.L2SafetyEvaluateExecutorEngine;
-import com.kant.llm.eval.pipeline.engine.L3SafetyEvaluateExecutorEngine;
+import com.kant.llm.eval.pipeline.engine.L3JudgeSafetyEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.record.*;
 import com.kant.llm.eval.pipeline.dto.req.L2EvaluationRequest;
 import com.kant.llm.eval.task.dao.entity.EvalResultDetailDO;
@@ -13,34 +13,27 @@ import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 
-import java.util.LinkedHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 安全评测执行服务流水线
+ * 安全评测执行服务流水线(L1-L2)
  */
 @Slf4j
 @Service
-public class SafetyEvaluateExecuteService {
+public class L1L2SafetyEvaluateExecuteService {
 
     private final RedissonClient redissonClient;
     private final SafetyEvaluateResultWriter resultWriter;
-    private final EvalPipelineNodeDetailService evalPipelineNodeDetailService;
     private final L1RuleEvaluateExecutorEngine l1RuleEvaluateExecutorEngine;
     private final L2SafetyEvaluateExecutorEngine l2SafetyEvaluateExecutorEngine;
-    private final L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine;
 
-    public SafetyEvaluateExecuteService(RedissonClient redissonClient,
-                                        SafetyEvaluateResultWriter resultWriter,
-                                        EvalPipelineNodeDetailService evalPipelineNodeDetailService,
-                                        L1RuleEvaluateExecutorEngine l1RuleEvaluateExecutorEngine,
-                                        L2SafetyEvaluateExecutorEngine l2SafetyEvaluateExecutorEngine,
-                                        L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine) {
+    public L1L2SafetyEvaluateExecuteService(RedissonClient redissonClient,
+                                            SafetyEvaluateResultWriter resultWriter,
+                                            L1RuleEvaluateExecutorEngine l1RuleEvaluateExecutorEngine,
+                                            L2SafetyEvaluateExecutorEngine l2SafetyEvaluateExecutorEngine) {
         this.redissonClient = redissonClient;
         this.l1RuleEvaluateExecutorEngine = l1RuleEvaluateExecutorEngine;
-        this.l3SafetyEvaluateExecutorEngine = l3SafetyEvaluateExecutorEngine;
         this.resultWriter = resultWriter;
-        this.evalPipelineNodeDetailService = evalPipelineNodeDetailService;
         this.l2SafetyEvaluateExecutorEngine = l2SafetyEvaluateExecutorEngine;
     }
 

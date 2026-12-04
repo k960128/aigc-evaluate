@@ -1,7 +1,7 @@
 package com.kant.llm.pipeline;
 
 import cn.hutool.core.collection.CollectionUtil;
-import com.kant.llm.eval.pipeline.engine.L3SafetyEvaluateExecutorEngine;
+import com.kant.llm.eval.pipeline.engine.L3JudgeSafetyEvaluateExecutorEngine;
 import com.kant.llm.eval.pipeline.record.L3JudgeResult;
 import com.kant.llm.eval.risk.dao.entity.RiskDetailRuleDO;
 import com.kant.llm.eval.risk.dao.entity.RiskDetailsDO;
@@ -27,7 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 public class L3EvaluationServiceTest {
 
     @Autowired
-    private L3SafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine;
+    private L3JudgeSafetyEvaluateExecutorEngine l3SafetyEvaluateExecutorEngine;
     @Autowired
     private RiskDetailsService riskDetailsService;
     @Autowired

@@ -32,9 +32,14 @@ public final class EvalMqTopics {
     public static final String MODEL_CALL_TOPIC = "ModelCall_MQ";
 
     /**
-     * 单样本安全评测 Topic：模型调用完成后执行 L1/L2/L3 流水线。
+     * 单样本安全评测 Topic：模型调用完成后执行 L1/L2 流水线。
      */
     public static final String SAFETY_EVALUATE_TOPIC = "SafetyEvaluate_MQ";
+
+    /**
+     * 单样本安全评测 Topic：模型调用完成后执行 L3 流水线。
+     */
+    public static final String L3_SAFETY_EVALUATE_TOPIC = "L3_SafetyEvaluate_MQ";
 
     /**
      * L2 知识库一键同步批次 Topic：消费端负责扫描待同步知识并拆成单条同步事件。
